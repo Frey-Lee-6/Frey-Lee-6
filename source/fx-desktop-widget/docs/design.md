@@ -43,7 +43,7 @@ The historical comparisons are expressed in quote-currency units at rate `R`. Th
 
 The current provider exposes three operations, `currencies()`, `latest(base, quote)`, and `history(base, quote, years)`. A future provider can implement the same operations, with normalization at the adapter boundary.
 
-The quote cache lasts 60 seconds. History and the currency list use 12-hour caching. Expired entries are excluded by the cache reader, so reliable stale-data recovery remains an improvement to implement.
+The quote cache lasts 60 seconds. History and the currency list use 12-hour caching. Changing the pair or time window clears the old quote. A request identifier prevents late responses from overwriting the current selection.
 
 ## Desktop boundary
 
@@ -51,6 +51,6 @@ Electron creates the desktop window with context isolation enabled and Node inte
 
 ## Verification
 
-The existing test file checks pure calculation behavior. Network failures, refresh races, installation, and the PowerShell application remain outside that suite.
+Node tests cover the calculations and use a simulated browser to check network failures, unavailable storage and late responses. Windows installation and the PowerShell application require separate manual checks.
 
 [Back to setup](../README.md) · [Project overview](../../../projects/fx-widget.md)

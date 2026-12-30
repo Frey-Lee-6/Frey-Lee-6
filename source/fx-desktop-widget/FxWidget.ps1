@@ -1,4 +1,4 @@
-param(
+﻿param(
   [switch]$SelfTest
 )
 
@@ -140,7 +140,7 @@ function Get-History($base, $quote, $years) {
 
   foreach ($prop in $data.rates.PSObject.Properties) {
     $rate = $prop.Value.$quote
-    if ($null -ne $rate) {
+    if ($null -ne $rate -and [double]$rate -gt 0) {
       $points.Add([pscustomobject]@{ Date = $prop.Name; Rate = [double]$rate })
     }
   }
@@ -355,6 +355,11 @@ function Refresh-Data {
   $years = [int]$yearsBox.Value
   $amount = [double]$amountBox.Value
 
+  $script:lastData = $null
+  $title.Text = "$base/$quote"
+  foreach ($field in @($rateLabel, $updateLabel, $lowLabel, $highLabel, $receiveLabel, $lossLabel, $savingLabel)) {
+    $field.Text = "--"
+  }
   if ($base -eq $quote) {
     $status.Text = $Text[$script:language].PickTwo
     return
@@ -367,7 +372,8 @@ function Refresh-Data {
 
   try {
     $latest = Get-LatestRate $base $quote
-    $history = Get-History $base $quote $years
+    if ($latest.Rate -le 0) { throw "Invalid rate" }
+    $history = @(Get-History $base $quote $years)
     if (-not $history -or $history.Count -eq 0) { throw "No history returned" }
     $script:lastData = [pscustomobject]@{ Latest = $latest; History = $history }
     Render-Data $latest $history

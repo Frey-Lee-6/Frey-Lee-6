@@ -1,24 +1,21 @@
 # Changchun Li · Frey
 
-I study Information Systems at University College Dublin. I work on model evaluation in English and Mandarin, with a particular interest in how reviewers can trace an incorrect answer back to the evidence a model received.
+I study Information Systems at University College Dublin. I’m interested in how people evaluate AI answers, especially when two sources disagree or a model reads the wrong row of a table.
 
-## Featured project
+## [RentRight Ireland](https://github.com/Frey-Lee-6/rentright-ireland)
 
-### [RentRight Ireland · Human evaluation of a housing policy assistant](https://github.com/Frey-Lee-6/rentright-ireland)
+Two questions described the same rental period in different words. After we changed the response style, both answers agreed. Both used the landlord’s table for a tenant’s question.
 
-Two questions described the same rental period in different words. The assistant gave different answers. When we changed the response style, both answers matched each other but came from the wrong table.
+I wrote 12 of our team’s 24 test cases and reviewed all 24 answers. We traced six errors to missing evidence and four to how the model used the evidence. On eight paired questions, access to documents raised the average rating from 2.13 to 4.19 out of 5.
 
-I wrote 12 of our team’s 24 test cases and reviewed all 24 outputs. We traced six errors to missing evidence and four to how the model used the evidence. The repository includes anonymised ratings and a Python script that reproduces the comparisons.
+[Read the case analysis](https://github.com/Frey-Lee-6/rentright-ireland#what-went-wrong) · [Inspect the ratings](https://github.com/Frey-Lee-6/rentright-ireland/blob/main/scores.json) · [Recalculate the results](https://github.com/Frey-Lee-6/rentright-ireland/blob/main/evaluate.py)
 
-[Read the case analysis](https://github.com/Frey-Lee-6/rentright-ireland#what-went-wrong) · [Inspect the ratings](https://github.com/Frey-Lee-6/rentright-ireland/blob/main/scores.json) · [Review the calculations](https://github.com/Frey-Lee-6/rentright-ireland/blob/main/evaluate.py)
+## Selected work
 
-## Other work
-
-| Project | What to look for |
+| Project | What I explored |
 | --- | --- |
-| [T5 text summarization](https://github.com/Frey-Lee-6/nlp-text-summarizer) | A sample-level comparison of a generated summary with reference highlights using ROUGE. |
-| [Crop disease detection](https://github.com/Frey-Lee-6/Frey-Lee-6/blob/main/projects/crop-disease.md) | [Python scripts](https://github.com/Frey-Lee-6/Frey-Lee-6/tree/main/source/yolo-disease-training) for checking labels, splitting data and training YOLO. The case study also describes the web application. |
-| [After the Donation Bin](https://after-the-donation-bin.netlify.app/) | An English-language investigation comparing trade data, reporting and policy sources on textile waste. |
-| [FX desktop widget](https://github.com/Frey-Lee-6/Frey-Lee-6/tree/main/source/fx-desktop-widget) | A desktop tool for comparing exchange rates with their historical range, with tests for the core calculations. |
+| [After the Donation Bin](https://after-the-donation-bin.netlify.app/) | Where donated clothing ends up, using trade data, investigative reporting and policy sources in an interactive English report. |
+| [Crop disease detection](https://github.com/Frey-Lee-6/Frey-Lee-6/tree/main/source/yolo-disease-training) | How to catch missing labels and compare YOLO training schedules on the same split of rice images. |
+| [FX desktop widget](https://github.com/Frey-Lee-6/Frey-Lee-6/tree/main/source/fx-desktop-widget) | How historical exchange rates change the amount a fixed budget buys. Includes a browser interface and desktop versions. |
 
-[Additional coursework](https://github.com/Frey-Lee-6/Frey-Lee-6/blob/main/projects/coursework.md) covers Java applications, databases and computer networks. The Java case studies describe local coursework, including an adaptation of an existing pet adoption application.
+[More code and experiments](https://github.com/Frey-Lee-6/Frey-Lee-6/tree/main/source)

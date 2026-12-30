@@ -10,4 +10,4 @@ if errorlevel 1 (
 )
 
 echo Starting FX Desktop Widget...
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$scriptPath = Join-Path '%~dp0' 'FxWidget.ps1'; $code = Get-Content -Raw -Encoding UTF8 $scriptPath; Invoke-Expression $code"
+powershell -NoProfile -File "%~dp0FxWidget.ps1"

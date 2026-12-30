@@ -69,17 +69,21 @@ dataset/
 
 Copy `data.example.yaml` to `data.yaml`. Set `path` to the dataset's absolute path and align the class names with the numeric IDs in the annotations.
 
-The example labels are `0 BrownSpot`, `1 RiceBlast`, and `2 BacterialBlight`. The numeric prefixes are part of the current label strings. Some inherited experiment names refer to corn, so confirm the actual data rather than inferring the crop from those names.
+The sample classes are BrownSpot (0), RiceBlast (1) and BacterialBlight (2). Keep the YAML class order aligned with `CLASSES` in `analyze_dataset.py`.
 
-### Optional split utility
+### Audit and split
 
-Place the original JPG images in `train/images` and labels in `train/labels`, then run the following command from a clean working directory.
+Place JPG, JPEG or PNG files in `train/images` and matching text files in `train/labels`. Use an empty label file for a confirmed background image. Run these commands from this directory.
 
 ```sh
+python -m unittest
+python analyze_dataset.py
 python split_dataset.py
 ```
 
-The utility copies files into `dataset/` with a 70/20/10 split and random seed 42. It processes lowercase `.jpg` matches and copies a label only if the matching file exists. It does not clear old output or establish whether a missing label is intentional. Validate image/label pairs and retain a split manifest before using the output for reported results.
+The audit checks filename matches, duplicate stems, class IDs and normalised coordinates. It counts objects separately from images. It does not decode image pixels or detect near duplicates.
+
+The split script requires at least ten images and a new output directory. It sorts names before shuffling with seed 42, then writes a 70/20/10 split and `dataset/manifest.csv`. Keep related photographs of the same plant together if evaluating on new plants. This script splits individual files.
 
 ## Training interface
 
@@ -96,7 +100,7 @@ python train.py --help
 | `--img-size` | `640` | Input image size |
 | `--epochs` | `100` | Total epochs |
 | `--device` | `0` | Compute device, such as `0` or `cpu` |
-| `--project` | `corn_disease_final` | Experiment output project |
+| `--project` | `rice_disease` | Experiment output project |
 | `--three-stage` | Disabled | Enable staged fine-tuning |
 
 Run standard training with the following command.
@@ -113,7 +117,7 @@ Add `--three-stage` to select the staged schedule.
 | 2 | 40% | 5 | 0.001 |
 | 3 | Remaining epochs | 0 | 0.0001 |
 
-All stages use a batch size of 8. Integer rounding affects the allocation for small epoch counts.
+All stages use a batch size of 8. The staged command requires at least four epochs so every stage runs.
 
 ## Checkpoint handling
 

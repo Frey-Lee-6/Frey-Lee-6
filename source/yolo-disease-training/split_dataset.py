@@ -1,54 +1,45 @@
-import os
-import shutil
+"""Create a reproducible 70/20/10 split after validating all annotations."""
+import csv
 import random
+import shutil
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
-def split_dataset():
-    random.seed(42)
-    
-    base_dir = Path("train")
-    images_dir = base_dir / "images"
-    labels_dir = base_dir / "labels"
-    
-    output_base = Path("dataset")
-    splits = {
-        "train": 0.7,
-        "val": 0.2,
-        "test": 0.1
-    }
-    
-    image_files = list(images_dir.glob("*.jpg"))
-    random.shuffle(image_files)
-    
-    total = len(image_files)
-    train_end = int(total * splits["train"])
-    val_end = train_end + int(total * splits["val"])
-    
-    split_files = {
-        "train": image_files[:train_end],
-        "val": image_files[train_end:val_end],
-        "test": image_files[val_end:]
-    }
-    
-    print(f"数据集总数: {total} 张")
-    for split_name, files in split_files.items():
-        print(f"  {split_name}: {len(files)} 张")
-    
-    for split_name, files in split_files.items():
-        img_out = output_base / split_name / "images"
-        lbl_out = output_base / split_name / "labels"
-        img_out.mkdir(parents=True, exist_ok=True)
-        lbl_out.mkdir(parents=True, exist_ok=True)
-        
-        for img_path in files:
-            lbl_path = labels_dir / (img_path.stem + ".txt")
-            
-            shutil.copy2(img_path, img_out / img_path.name)
-            if lbl_path.exists():
-                shutil.copy2(lbl_path, lbl_out / lbl_path.name)
-    
-    print("\n数据集划分完成！")
-    print(f"输出目录: {output_base.absolute()}")
+from analyze_dataset import inspect_pairs
+
+
+def split_dataset(root=Path("train"), output=Path("dataset"), seed=42):
+    output = Path(output)
+    if output.exists():
+        raise FileExistsError(f"Choose a new output directory: {output}")
+    pairs, _ = inspect_pairs(root)
+    n = len(pairs)
+    if n < 10:
+        raise ValueError("Provide at least 10 images for a 70/20/10 split")
+    random.Random(seed).shuffle(pairs)
+    a = 7 * n // 10
+    b = a + 2 * n // 10
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output.parent) as temp:
+        stage = Path(temp) / "dataset"
+        stage.mkdir()
+        with (stage / "manifest.csv").open("w", newline="", encoding="utf-8") as file:
+            writer = csv.writer(file)
+            writer.writerow(["split", "image", "label", "seed"])
+            for name, group in (("train", pairs[:a]), ("val", pairs[a:b]), ("test", pairs[b:])):
+                dest = stage / name
+                for folder in ("images", "labels"):
+                    (dest / folder).mkdir(parents=True)
+                for image, label in group:
+                    shutil.copy2(image, dest / "images" / image.name)
+                    shutil.copy2(label, dest / "labels" / label.name)
+                    writer.writerow([name, image.name, label.name, seed])
+        stage.rename(output)
+    return output / "manifest.csv"
+
 
 if __name__ == "__main__":
-    split_dataset()
+    try:
+        print(split_dataset())
+    except (OSError, ValueError) as error:
+        raise SystemExit(str(error))

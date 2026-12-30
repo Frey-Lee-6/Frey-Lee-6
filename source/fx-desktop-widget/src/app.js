@@ -8,7 +8,7 @@ import {
 
 const apiBase = "https://api.frankfurter.app";
 const settingsKey = "fx-widget-settings-v1";
-const cacheKey = "fx-widget-cache-v1";
+const cacheKey = "fx-widget-cache-v2";
 const latestTtlMs = 60_000;
 const historyTtlMs = 12 * 60 * 60 * 1000;
 
@@ -98,7 +98,11 @@ function readJson(key, fallback) {
 }
 
 function writeJson(key, value) {
-  localStorage.setItem(key, JSON.stringify(value));
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // A full or disabled cache must not prevent a live quote.
+  }
 }
 
 function cacheGet(key, ttlMs) {
@@ -110,6 +114,9 @@ function cacheGet(key, ttlMs) {
 
 function cacheSet(key, value) {
   const cache = readJson(cacheKey, {});
+  for (const [id, entry] of Object.entries(cache)) {
+    if (Date.now() - entry.savedAt > historyTtlMs) delete cache[id];
+  }
   cache[key] = { savedAt: Date.now(), value };
   writeJson(cacheKey, cache);
 }
@@ -208,25 +215,17 @@ async function loadPairData(provider, base, quote, years) {
   const cachedLatest = cacheGet(latestKey, latestTtlMs);
   const cachedHistory = cacheGet(historyKey, historyTtlMs);
 
-  if (cachedLatest && cachedHistory) {
-    return { latest: cachedLatest, history: cachedHistory, stale: false };
+  const [latest, history] = await Promise.all([
+    cachedLatest ?? provider.latest(base, quote),
+    cachedHistory ?? provider.history(base, quote, years)
+  ]);
+  if (latest.base !== base || latest.quote !== quote ||
+      !Number.isFinite(latest.rate) || latest.rate <= 0 || !history.length) {
+    throw new Error("No valid rates for this currency pair");
   }
-
-  try {
-    const [latest, history] = await Promise.all([
-      cachedLatest ? Promise.resolve(cachedLatest) : provider.latest(base, quote),
-      cachedHistory ? Promise.resolve(cachedHistory) : provider.history(base, quote, years)
-    ]);
-
-    cacheSet(latestKey, latest);
-    cacheSet(historyKey, history);
-    return { latest, history, stale: false };
-  } catch (error) {
-    if (cachedLatest && cachedHistory) {
-      return { latest: cachedLatest, history: cachedHistory, stale: true };
-    }
-    throw error;
-  }
+  if (!cachedLatest) cacheSet(latestKey, latest);
+  if (!cachedHistory) cacheSet(historyKey, history);
+  return { latest, history };
 }
 
 function renderChart(points, low, high) {
@@ -266,7 +265,7 @@ function renderChart(points, low, high) {
 }
 
 function render(data) {
-  const { latest, history, stale } = data;
+  const { latest, history } = data;
   const { low, high } = minMax(history);
   if (!low || !high || !Number.isFinite(latest.rate)) return;
 
@@ -281,7 +280,7 @@ function render(data) {
   els.baseName.textContent = state.base;
   els.quoteName.textContent = state.quote;
   els.currentRate.textContent = formatRate(latest.rate);
-  els.lastUpdated.textContent = `${latest.date} 更新${stale ? "，离线缓存" : ""}`;
+  els.lastUpdated.textContent = `${latest.date} 更新`;
   els.lowRate.textContent = formatRate(low.rate);
   els.lowDate.textContent = low.date;
   els.highRate.textContent = formatRate(high.rate);
@@ -295,15 +294,32 @@ function render(data) {
   renderChart(history, low, high);
 }
 
+function clearQuote() {
+  state.lastData = null;
+  els.pairLabel.textContent = `${state.base}/${state.quote}`;
+  els.baseName.textContent = state.base;
+  els.quoteName.textContent = state.quote;
+  for (const field of ["currentRate", "lastUpdated", "lowRate", "lowDate", "highRate",
+    "highDate", "amountLabel", "baseReceived", "lossCny", "savingCny", "lossHint", "savingHint"]) {
+    els[field].textContent = "--";
+  }
+  els.chart.replaceChildren();
+}
+
 async function refresh() {
+  const refreshId = ++state.refreshId;
+  const selection = [state.base, state.quote, state.years].join(":");
+  if (selection !== state.selection) clearQuote();
+  state.selection = selection;
   saveSettings();
 
   if (state.base === state.quote) {
+    setLoading(false);
     setStatus("请选择不同币种", "warning");
     return;
   }
 
-  const refreshId = ++state.refreshId;
+
   const provider = providers.frankfurter;
   setStatus("刷新中", "loading");
   setLoading(true);
@@ -313,9 +329,10 @@ async function refresh() {
     if (refreshId !== state.refreshId) return;
     state.lastData = data;
     render(data);
-    setStatus(data.stale ? "离线缓存" : provider.name, data.stale ? "warning" : "normal");
+    setStatus(provider.name);
   } catch (error) {
     if (refreshId !== state.refreshId) return;
+    clearQuote();
     setStatus("刷新失败", "danger");
     els.lastUpdated.textContent = error.message;
   } finally {

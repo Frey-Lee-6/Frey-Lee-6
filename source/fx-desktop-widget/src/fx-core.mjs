@@ -24,6 +24,9 @@ export function minMax(points) {
 }
 
 export function calculateComparison({ amount, currentRate, lowRate, highRate }) {
+  if (![currentRate, lowRate, highRate].every(rate => Number.isFinite(rate) && rate > 0)) {
+    throw new RangeError("Rates must be finite and positive");
+  }
   const receivedNow = amount / currentRate;
   const receivedAtLow = amount / lowRate;
   const receivedAtHigh = amount / highRate;
@@ -38,8 +41,8 @@ export function calculateComparison({ amount, currentRate, lowRate, highRate }) 
 }
 
 export function normalizeHistory(rates, quote) {
-  return Object.entries(rates)
-    .filter(([, row]) => Number.isFinite(Number(row[quote])))
+  return Object.entries(rates ?? {})
+    .filter(([, row]) => Number.isFinite(Number(row?.[quote])) && Number(row[quote]) > 0)
     .map(([date, row]) => ({ date, rate: Number(row[quote]) }))
     .sort((a, b) => a.date.localeCompare(b.date));
 }

@@ -47,7 +47,7 @@ Open `http://127.0.0.1:4173`. The window minimize and close buttons are availabl
 
 ### Windows launcher and shortcuts
 
-Double-click `StartFxWidget.bat` to start the PowerShell application. Its dependencies are separate from npm.
+Double-click `StartFxWidget.bat` to start the PowerShell application. This version uses Windows PowerShell and respects local script execution policy. If scripts are restricted, use the browser preview.
 
 To add a desktop shortcut, run `InstallFxWidget.bat`. The installer copies the widget to `%LOCALAPPDATA%\FxDesktopWidget` and creates a desktop shortcut. Use `UninstallFxWidget.bat` to remove that installation.
 
@@ -90,13 +90,13 @@ npm test
 
 Expected output includes `core tests passed`. The tests cover ISO date formatting, numeric bounds and fallbacks, historical-rate normalization, minimum/maximum selection, and the exchange comparison calculation.
 
-These tests have passed during portfolio preparation. Live API behavior, Electron packaging, and Windows installation require separate end-to-end checks.
+The [refresh tests](tests/refresh.test.mjs) simulate unavailable storage, a failed request and a delayed response after a selection change. Live API behaviour, Electron packaging and Windows installation require separate checks.
 
 ## Data and caching
 
 The provider adapter in `src/app.js` calls Frankfurter for currencies, latest rates, and historical rates. Quotes are cached for 60 seconds, while history and currency-list data use a 12-hour cache. Preferences and cached values are stored in `localStorage`.
 
-Expired data is not a reliable offline fallback in the current implementation. If data requests fail, the interface reports the failure. Live data availability depends on the provider.
+When a request fails, the widget clears the quote and reports the failure. It does not substitute an expired rate. Live data availability depends on the provider.
 
 The data source supplies reference rates. Refreshing the interface every minute does not imply minute-by-minute changes in those rates. [Frankfurter documentation](https://frankfurter.dev/)
 

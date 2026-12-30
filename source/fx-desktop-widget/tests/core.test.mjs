@@ -44,4 +44,10 @@ assert.equal(Number(comparison.receivedNow.toFixed(4)), 1250);
 assert.equal(Number(comparison.lossInQuote.toFixed(2)), 666.67);
 assert.equal(Number(comparison.savingInQuote.toFixed(2)), 588.24);
 
+
+
+assert.deepEqual(normalizeHistory({a: null, b: {EUR: 0}, c: {EUR: -1}}, "EUR"), []);
+assert.throws(() => calculateComparison({
+  amount: 10, currentRate: 0, lowRate: 1, highRate: 2
+}), RangeError);
 console.log("core tests passed");

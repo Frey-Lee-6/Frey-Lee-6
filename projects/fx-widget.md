@@ -63,6 +63,5 @@ The application uses the provider's latest available reference data. The interfa
 
 ## Next improvements
 
-- Add automated checks for network failures and concurrent requests.
 - Make the web interface language configurable.
 - Test installation and removal on a clean Windows environment.
