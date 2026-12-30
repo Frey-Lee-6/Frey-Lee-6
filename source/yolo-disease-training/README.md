@@ -99,7 +99,7 @@ python train.py --help
 | `--project` | `corn_disease_final` | Experiment output project |
 | `--three-stage` | Disabled | Enable staged fine-tuning |
 
-After resolving the output-path issue below, the intended standard-training invocation is as follows.
+Run standard training with the following command.
 
 ```sh
 python train.py --data data.yaml --model yolo11n.pt --device cpu --epochs 100
@@ -115,11 +115,11 @@ Add `--three-stage` to select the staged schedule.
 
 All stages use a batch size of 8. Integer rounding affects the allocation for small epoch counts.
 
-## Current execution issue
+## Checkpoint handling
 
-The script passes `project=project_name` to the trainer but constructs subsequent checkpoint paths with an additional `runs/detect/` prefix. Depending on the resolved output directory, the next stage can fail to locate `best.pt`, and the printed final path can be inaccurate.
+The script reads `model.trainer.best` after each run and checks that the file exists. Each subsequent stage loads that checkpoint. The final validation and test calls reload the final best weights.
 
-Before a complete run, align checkpoint loading with the actual training output. The three-stage workflow remains unverified in this release.
+Simulated runs checked standard and three-stage path handling with custom output directories. Full training with image data remains unverified.
 
 ## Evaluation
 
