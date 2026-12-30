@@ -1,4 +1,4 @@
-# Changchun Li · Frey
+# Changchun Li · Freyden
 
 I study Information Systems at University College Dublin. I’m interested in how people evaluate AI answers, especially when two sources disagree or a model reads the wrong row of a table.
 
