@@ -47,7 +47,7 @@ The script reports precision, recall, mAP at IoU 0.5, and mAP averaged from IoU 
 
 ## Reproducibility notes
 
-The source guide documents dataset layout, command-line arguments, and the current checkpoint-path issue in the training script. Dataset images and trained weights are not included.
+The source guide documents dataset layout, command-line arguments, and how each stage selects its checkpoint. Dataset images and trained weights are not included.
 
 ## Next experiments
 
