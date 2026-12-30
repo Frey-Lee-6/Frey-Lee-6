@@ -12,6 +12,14 @@ def check_yolo_available():
     except ImportError:
         return False
 
+def best_checkpoint(model):
+    """Use the trainer's actual path, including any run-name suffix."""
+    path = Path(model.trainer.best)
+    if not path.is_file():
+        raise FileNotFoundError(f"Missing best checkpoint: {path}")
+    return str(path)
+
+
 def train_three_stage(data_yaml, model_name='yolo11n.pt', img_size=640, epochs=100, device='0', project_name='corn_disease_final'):
     from ultralytics import YOLO
     from datetime import datetime
@@ -51,7 +59,7 @@ def train_three_stage(data_yaml, model_name='yolo11n.pt', img_size=640, epochs=1
     
     print(f"\n第二阶段: 精调训练 ({stage2_epochs} epochs)")
     print(f"- 解冻大部分层，使用中等学习率")
-    best_model1 = f'runs/detect/{project_name}/stage1_{timestamp}/weights/best.pt'
+    best_model1 = best_checkpoint(model)
     model = YOLO(best_model1)
     results = model.train(
         data=data_yaml,
@@ -71,7 +79,7 @@ def train_three_stage(data_yaml, model_name='yolo11n.pt', img_size=640, epochs=1
     
     print(f"\n第三阶段: 最终精调 ({stage3_epochs} epochs)")
     print(f"- 解冻所有层，使用低学习率进行最终优化")
-    best_model2 = f'runs/detect/{project_name}/stage2_{timestamp}/weights/best.pt'
+    best_model2 = best_checkpoint(model)
     model = YOLO(best_model2)
     results = model.train(
         data=data_yaml,
@@ -89,7 +97,8 @@ def train_three_stage(data_yaml, model_name='yolo11n.pt', img_size=640, epochs=1
         name=f'stage3_{timestamp}'
     )
     
-    final_model = f'runs/detect/{project_name}/stage3_{timestamp}/weights/best.pt'
+    final_model = best_checkpoint(model)
+    model = YOLO(final_model)
     print(f"\n" + "=" * 60)
     print(f"三阶段训练完成！")
     print(f"最终模型: {final_model}")
@@ -136,7 +145,8 @@ def train_normal(data_yaml, model_name='yolo11n.pt', img_size=640, epochs=100, d
         name=f'normal_{timestamp}'
     )
     
-    final_model = f'runs/detect/{project_name}/normal_{timestamp}/weights/best.pt'
+    final_model = best_checkpoint(model)
+    model = YOLO(final_model)
     print(f"\n训练完成！")
     print(f"最终模型: {final_model}")
     
@@ -149,7 +159,7 @@ def train_normal(data_yaml, model_name='yolo11n.pt', img_size=640, epochs=100, d
     return final_model
 
 def main():
-    parser = argparse.ArgumentParser(description='玉米病害检测训练脚本')
+    parser = argparse.ArgumentParser(description='作物病害检测训练脚本')
     parser.add_argument('--data', type=str, default='data.yaml', help='数据集配置文件路径')
     parser.add_argument('--model', type=str, default='yolo11n.pt', help='预训练模型')
     parser.add_argument('--img-size', type=int, default=640, help='输入图像尺寸')
