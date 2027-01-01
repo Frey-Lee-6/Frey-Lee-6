@@ -1,0 +1,27 @@
+name: FX widget checks
+on:
+  push:
+    paths:
+      - 'source/fx-desktop-widget/**'
+      - '.github/workflows/fx-checks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: source/fx-desktop-widget
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm test
+      - run: npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.56.1
+      - run: '"$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium'
+      - run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" npm run test:browser

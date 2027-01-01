@@ -7,7 +7,8 @@
   "scripts": {
     "start": "electron .",
     "serve": "npx http-server . -p 4173 -c-1 -a 127.0.0.1",
-    "test": "node tests/core.test.mjs && node tests/refresh.test.mjs && node tests/scenarios.mjs"
+    "test": "node tests/core.test.mjs && node tests/refresh.test.mjs && node tests/scenarios.mjs && node --test tests/api.test.mjs",
+    "test:browser": "node tests/browser.cjs"
   },
   "devDependencies": {
     "electron": "^31.0.0",
