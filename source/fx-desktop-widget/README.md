@@ -4,7 +4,7 @@ Compare a currency pair's latest available reference rate with historical highs 
 
 **JavaScript · Electron · Windows PowerShell**
 
-[Project overview](../../projects/fx-widget.md) · [Technical design](docs/design.md) · [Regression tests and findings](docs/regression.md)
+[Project overview](../../projects/fx-widget.md) · [Technical design](docs/design.md) · [Browser, API and SQL checks](docs/verification.md) · [Regression findings](docs/regression.md)
 
 ## What you can do
 
@@ -84,7 +84,7 @@ fx-desktop-widget/
 
 ## Run the tests
 
-Use Node.js 24. No installation or network connection is needed for testing. The [18 regression scenarios](tests/scenarios.mjs) cover invalid inputs, response ordering and service failures. [Reproduce the original failures](docs/regression.md).
+Use Node.js 24. The default tests run offline with no installation. See [verification](docs/verification.md) for the separate Playwright suite. The [18 regression scenarios](tests/scenarios.mjs) cover invalid inputs, response ordering and service failures. [Reproduce the original failures](docs/regression.md).
 
 ```sh
 npm test

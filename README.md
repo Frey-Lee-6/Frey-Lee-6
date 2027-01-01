@@ -16,7 +16,7 @@ I wrote 12 of our team’s 24 test cases and reviewed all 24 answers in Excel. O
 
 I built a JavaScript and Electron tool that shows how much foreign currency a fixed budget buys at current and historical rates. The Node.js regression suite checks that delayed responses cannot overwrite a newer quote and that invalid amounts leave the conversion blank.
 
-[View the calculations](https://github.com/Frey-Lee-6/Frey-Lee-6/blob/main/source/fx-desktop-widget/src/fx-core.mjs) · [Review the regression tests](https://github.com/Frey-Lee-6/Frey-Lee-6/blob/main/source/fx-desktop-widget/docs/regression.md)
+[View the calculations](https://github.com/Frey-Lee-6/Frey-Lee-6/blob/main/source/fx-desktop-widget/src/fx-core.mjs) · [View browser, API and SQL checks](https://github.com/Frey-Lee-6/Frey-Lee-6/blob/main/source/fx-desktop-widget/docs/verification.md)
 
 ### [After the Donation Bin](https://after-the-donation-bin.netlify.app/) · Data reporting
 
