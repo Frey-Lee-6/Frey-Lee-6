@@ -14,9 +14,9 @@ I wrote 12 of our team’s 24 test cases and reviewed all 24 answers in Excel. O
 
 ### [FX Desktop Widget](https://github.com/Frey-Lee-6/Frey-Lee-6/tree/main/source/fx-desktop-widget) · Software development and QA
 
-I built a JavaScript and Electron tool that shows how much foreign currency a fixed budget buys at current and historical rates. A delayed response could leave the wrong quote on screen after a currency switch. The refresh tests simulate that sequence, a network failure and unavailable browser storage.
+I built a JavaScript and Electron tool that shows how much foreign currency a fixed budget buys at current and historical rates. The Node.js regression suite checks that delayed responses cannot overwrite a newer quote and that invalid amounts leave the conversion blank.
 
-[View the calculations](https://github.com/Frey-Lee-6/Frey-Lee-6/blob/main/source/fx-desktop-widget/src/fx-core.mjs) · [Inspect the tests](https://github.com/Frey-Lee-6/Frey-Lee-6/blob/main/source/fx-desktop-widget/tests/refresh.test.mjs)
+[View the calculations](https://github.com/Frey-Lee-6/Frey-Lee-6/blob/main/source/fx-desktop-widget/src/fx-core.mjs) · [Review the regression tests](https://github.com/Frey-Lee-6/Frey-Lee-6/blob/main/source/fx-desktop-widget/docs/regression.md)
 
 ### [After the Donation Bin](https://after-the-donation-bin.netlify.app/) · Data reporting
 

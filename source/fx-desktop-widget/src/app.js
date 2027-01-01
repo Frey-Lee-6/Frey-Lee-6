@@ -8,7 +8,7 @@ import {
 
 const apiBase = "https://api.frankfurter.app";
 const settingsKey = "fx-widget-settings-v1";
-const cacheKey = "fx-widget-cache-v2";
+const cacheKey = "fx-widget-cache-v3";
 const latestTtlMs = 60_000;
 const historyTtlMs = 12 * 60 * 60 * 1000;
 
@@ -80,6 +80,9 @@ const providers = {
       from.setFullYear(today.getFullYear() - years);
       const range = `${toIsoDate(from)}..${toIsoDate(today)}`;
       const data = await fetchJson(`${apiBase}/${range}?from=${base}&to=${quote}`);
+      if (data.base != null && data.base !== base) {
+        throw new Error("Historical currency base mismatch");
+      }
       return normalizeHistory(data.rates, quote);
     },
     async currencies() {
@@ -162,6 +165,7 @@ function fillSelect(select, currencies, selected) {
 }
 
 function saveSettings() {
+  if (state.amount === null) return;
   writeJson(settingsKey, {
     base: state.base,
     quote: state.quote,
@@ -174,7 +178,7 @@ function loadSettings() {
   const saved = readJson(settingsKey, {});
   state.base = saved.base || state.base;
   state.quote = saved.quote || state.quote;
-  state.years = clampNumber(saved.years, 1, 30, state.years);
+  state.years = Math.trunc(clampNumber(saved.years, 1, 30, state.years));
   state.amount = clampNumber(saved.amount, 1, 1_000_000_000, state.amount);
   els.yearsInput.value = state.years;
   els.amountInput.value = state.amount;
@@ -269,7 +273,7 @@ function render(data) {
   const { low, high } = minMax(history);
   if (!low || !high || !Number.isFinite(latest.rate)) return;
 
-  const comparison = calculateComparison({
+  const comparison = state.amount === null ? null : calculateComparison({
     amount: state.amount,
     currentRate: latest.rate,
     lowRate: low.rate,
@@ -285,6 +289,11 @@ function render(data) {
   els.lowDate.textContent = low.date;
   els.highRate.textContent = formatRate(high.rate);
   els.highDate.textContent = high.date;
+  if (!comparison) {
+    clearConversion();
+    renderChart(history, low, high);
+    return;
+  }
   els.amountLabel.textContent = `用 ${formatMoney(state.amount, state.quote)} 兑换 ${state.base}`;
   els.baseReceived.textContent = `${formatNumber(comparison.receivedNow)} ${state.base}`;
   els.lossCny.textContent = formatMoney(comparison.lossInQuote, state.quote);
@@ -292,6 +301,13 @@ function render(data) {
   els.lossHint.textContent = `比 ${low.date} 低点少得，折算为 ${state.quote}`;
   els.savingHint.textContent = `比 ${high.date} 高点多得，折算为 ${state.quote}`;
   renderChart(history, low, high);
+}
+
+function clearConversion() {
+  els.amountLabel.textContent = "请输入 1 至 1,000,000,000 之间的金额";
+  for (const key of ["baseReceived", "lossCny", "savingCny", "lossHint", "savingHint"]) {
+    els[key].textContent = "--";
+  }
 }
 
 function clearQuote() {
@@ -366,13 +382,18 @@ function bindEvents() {
   });
 
   els.yearsInput.addEventListener("change", () => {
-    state.years = clampNumber(els.yearsInput.value, 1, 30, 5);
+    state.years = Math.trunc(clampNumber(els.yearsInput.value, 1, 30, 5));
     els.yearsInput.value = state.years;
     refresh();
   });
 
   els.amountInput.addEventListener("input", () => {
-    state.amount = clampNumber(els.amountInput.value, 1, 1_000_000_000, 1);
+    const amount = Number(els.amountInput.value);
+    state.amount = Number.isFinite(amount) && amount >= 1 && amount <= 1_000_000_000 ? amount : null;
+    if (state.amount === null) {
+      clearConversion();
+      return;
+    }
     rerenderFromCache();
   });
 
